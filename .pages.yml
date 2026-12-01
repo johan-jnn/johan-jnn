@@ -6,6 +6,10 @@ actions:
     cancelable: false
     confirm: false
 media:
+  - name: uploads
+    label: Uncategorized uploads
+    input: public/uploads/
+    output: /uploads
   - name: projects-assets
     label: Media des projets
     input: public/content/projects
@@ -23,10 +27,6 @@ media:
     output: /content/audio/background
     categories:
       - audio
-  - name: uploads
-    label: Uncategorized uploads
-    input: public/uploads/
-    output: /uploads
 components:
   simpleSectionMeta:
     type: object
@@ -44,6 +44,25 @@ components:
         label: Section à mettre en avant
         type: boolean
         default: false
+  uuid:
+    name: id
+    type: uuid
+    hidden: true
+    required: true
+    options:
+      editable: false
+  contactCta:
+    type: object
+    label: CTA email
+    fields:
+      - name: title
+        type: string
+        required: true
+        label: Titre
+      - name: subtitle
+        type: string
+        required: false
+        label: Sous-titre
   link:
     type: object
     fields:
@@ -67,26 +86,165 @@ components:
               value: _blank
             - name: Plus haut contexte de navigation
               value: _top
-  contactCta:
-    type: object
-    label: CTA email
-    fields:
-      - name: title
-        type: string
-        required: true
-        label: Titre
-      - name: subtitle
-        type: string
-        required: false
-        label: Sous-titre
-  uuid:
-    name: id
-    type: uuid
-    hidden: true
-    required: true
-    options:
-      editable: false
 content:
+  - name: settings
+    label: Paramètres
+    type: group
+    items:
+      - name: nav
+        path: src/data/content/settings/navigation.json
+        label: Navigation
+        type: file
+        format: json
+        fields:
+          - name: header
+            type: object
+            label: Header
+            fields:
+              - name: title
+                label: Titre
+                type: string
+                required: true
+              - name: nav
+                label: Navigations
+                component: link
+                list: true
+  - name: pages
+    label: Pages
+    description: Contenu des différentes pages du site
+    type: group
+    items:
+      - name: mentions
+        label: Mentions légales
+        type: file
+        format: yaml-frontmatter
+        path: src/data/content/pages/mentions.md
+        fields:
+          - name: title
+            label: Titre
+            type: string
+            required: true
+          - name: body
+            label: Mentions légales
+            type: rich-text
+            required: true
+      - name: homepage
+        label: Page d'accueil
+        type: file
+        format: json
+        path: src/data/content/pages/home.json
+        fields:
+          - name: hero
+            label: Héro-header
+            type: object
+            required: true
+            fields:
+              - name: localisation
+                label: Localisation
+                description: Texte affiché en haut du header
+                type: string
+                options:
+                  maxlength: 300
+              - name: titles
+                label: Titre (h1)
+                description: |
+                  Titre de la page.
+                  Chaque items est sur 1 lignes.
+                  Les items sont choisis aléatoirement au chargement de la page
+                type: object
+                required: true
+                list:
+                  collapsible: true
+                fields:
+                  - name: lines
+                    label: Ligne du titre
+                    description: >-
+                      Note: les lignes impaires sont colorées avec la couleur
+                      primaire
+                    list: true
+                    required: true
+                    type: string
+              - name: description
+                label: Description
+                description: Description présente en dessous du titre
+                type: text
+                required: true
+                options:
+                  minlength: 70
+                  maxlength: 600
+              - name: ctas
+                label: Call-to-actions
+                list:
+                  collapsible: true
+                component: link
+          - name: sections
+            label: Sections
+            type: object
+            fields:
+              - name: technos
+                label: Technos misent en avant
+                type: object
+                fields:
+                  - name: section
+                    component: simpleSectionMeta
+                  - name: technos
+                    label: Technos misent en avant
+                    type: reference
+                    options:
+                      collection: technos
+                      multiple: true
+                      max: 4
+                      value: '{id}'
+              - name: projects
+                label: Projets mis en avant
+                type: object
+                fields:
+                  - name: section
+                    component: simpleSectionMeta
+                  - name: projects
+                    label: Projets mis en avant
+                    type: reference
+                    options:
+                      multiple: true
+                      collection: projects
+                      value: '{id}'
+                      max: 5
+          - name: contact
+            label: CTA de contact
+            component: contactCta
+      - name: contact
+        label: Contact
+        type: file
+        format: json
+        path: src/data/content/pages/contact.json
+        fields:
+          - name: title
+            type: string
+            label: Titre de la page
+            required: true
+          - name: description
+            label: Description
+            type: text
+            required: true
+          - name: links
+            label: Points de contact
+            type: object
+            list: true
+            fields:
+              - name: id
+                component: uuid
+              - name: icon
+                label: Icônne
+                required: true
+                type: image
+                options:
+                  media: icons
+              - name: link
+                label: Lien
+                component: link
+          - name: form
+            label: CTA de contact
+            component: contactCta
   - name: projects-wrapper
     type: group
     label: Projets
@@ -232,29 +390,8 @@ content:
             required: true
           - name: description
             label: Description
+            type: text
             required: false
-  - name: settings
-    label: Paramètres
-    type: group
-    items:
-      - name: nav
-        path: src/data/content/settings/navigation.json
-        label: Navigation
-        type: file
-        format: json
-        fields:
-          - name: header
-            type: object
-            label: Header
-            fields:
-              - name: title
-                label: Titre
-                type: string
-                required: true
-              - name: nav
-                label: Navigations
-                component: link
-                list: true
   - name: technos
     label: Technos
     description: Liste des technos maîtrisées
@@ -283,6 +420,7 @@ content:
         required: true
       - name: description
         label: Description
+        type: text
         required: true
       - name: icon
         label: Iconne
@@ -301,141 +439,5 @@ content:
       - name: color
         label: Couleur primaire
         type: string
-  - name: pages
-    label: Pages
-    description: Contenu des différentes pages du site
-    type: group
-    items:
-      - name: homepage
-        label: Page d'accueil
-        type: file
-        format: json
-        path: src/data/content/pages/home.json
-        fields:
-          - name: hero
-            label: Héro-header
-            type: object
-            required: true
-            fields:
-              - name: localisation
-                label: Localisation
-                description: Texte affiché en haut du header
-                type: string
-                options:
-                  maxlength: 300
-              - name: titles
-                label: Titre (h1)
-                description: |
-                  Titre de la page.
-                  Chaque items est sur 1 lignes.
-                  Les items sont choisis aléatoirement au chargement de la page
-                type: object
-                required: true
-                list:
-                  collapsible: true
-                fields:
-                  - name: lines
-                    label: Ligne du titre
-                    description: >-
-                      Note: les lignes impaires sont colorées avec la couleur
-                      primaire
-                    list: true
-                    required: true
-                    type: string
-              - name: description
-                label: Description
-                description: Description présente en dessous du titre
-                type: text
-                required: true
-                options:
-                  minlength: 70
-                  maxlength: 600
-              - name: ctas
-                label: Call-to-actions
-                list:
-                  collapsible: true
-                component: link
-          - name: sections
-            label: Sections
-            type: object
-            fields:
-              - name: technos
-                label: Technos misent en avant
-                type: object
-                fields:
-                  - name: section
-                    component: simpleSectionMeta
-                  - name: technos
-                    label: Technos misent en avant
-                    type: reference
-                    options:
-                      collection: technos
-                      multiple: true
-                      max: 4
-                      value: '{id}'
-              - name: projects
-                label: Projets mis en avant
-                type: object
-                fields:
-                  - name: section
-                    component: simpleSectionMeta
-                  - name: projects
-                    label: Projets mis en avant
-                    type: reference
-                    options:
-                      multiple: true
-                      collection: projects
-                      value: '{id}'
-                      max: 5
-          - name: contact
-            label: CTA de contact
-            component: contactCta
-      - name: mentions
-        label: Mentions légales
-        type: file
-        format: yaml-frontmatter
-        path: src/data/content/pages/mentions.md
-        fields:
-          - name: title
-            label: Titre
-            type: string
-            required: true
-          - name: body
-            label: Mentions légales
-            type: rich-text
-            required: true
-      - name: contact
-        label: Contact
-        type: file
-        format: json
-        path: src/data/content/pages/contact.json
-        fields:
-          - name: title
-            type: string
-            label: Titre de la page
-            required: true
-          - name: description
-            label: Description
-            type: text
-            required: true
-          - name: links
-            label: Points de contact
-            type: object
-            list: true
-            fields:
-              - name: id
-                component: uuid
-              - name: icon
-                label: Icônne
-                required: true
-                type: image
-                options:
-                  media: icons
-              - name: link
-                label: Lien
-                component: link
-          - name: form
-            label: CTA de contact
-            component: contactCta
 settings:
   hide: true
