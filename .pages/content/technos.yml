@@ -26,6 +26,7 @@ fields:
     required: true
   - name: description
     label: Description
+    type: text
     required: true
   - name: icon
     label: Iconne

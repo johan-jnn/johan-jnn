@@ -22,4 +22,5 @@ fields:
     required: true
   - name: description
     label: Description
+    type: text
     required: false
